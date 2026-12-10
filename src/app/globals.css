@@ -1,251 +1,97 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-
-@custom-variant dark (&:is(.dark *));
-
 /*
-  Design system adapted from style.ai.id:
-  slate neutrals, one blue accent, Plus Jakarta Sans, Nunito for the large index numerals,
-  radii 6 / 10 / 14 / full. Glass is reserved for the floating nav pill only.
+  Site-wide base: a small reset (box sizing, no default margins, lists without bullets, media as blocks, form
+  controls that inherit their font). Every page draws its own look on top: the home page and the case studies both
+  use features/scroll-world/scroll-world.css.
 */
 
-:root {
-  --canvas: #f8fafc;
-  --surface: #ffffff;
-  --surface-hover: #f1f5f9;
-  --subtle: #e2e8f0;
-  --line: #cbd5e1;
-  --ink: #0f172a;
-  --ink-2: #334155;
-  --ink-strong: #09090b;
-  /* Accent = the blue of the HNF logo (kit A, light version) */
-  --accent: #296cd8;
-  /* Text blue one step darker than the logo blue, so it stays above 4.5:1 over the tinted section backdrops. */
-  --accent-text: #1b52ae;
-  /* Second accent: hot pink, the counterweight to the blue. Used sparingly for "current" and "open" states.
-     --highlight is the logo pink itself, for large type (hero name, 4.06:1) and non-text marks (dots, borders, icons).
-     --highlight-text is the deepened pink for small text: 4.59:1 on the pinkest backdrop. The bright pink fails there. */
-  --highlight: #d83995;
-  --highlight-text: #a82070;
-  --index: rgba(15, 23, 42, 0.1);
-  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
-
-  /* shadcn aliases so components in src/components/ui keep working */
-  --background: var(--canvas);
-  --foreground: var(--ink);
-  --primary: var(--accent);
-  --primary-foreground: #ffffff;
-  --border: var(--line);
-  --input: var(--line);
-  --ring: var(--accent);
-  --card: var(--surface);
-  --card-foreground: var(--ink);
-  --popover: var(--surface);
-  --popover-foreground: var(--ink);
-  --muted: var(--surface-hover);
-  --muted-foreground: var(--ink-2);
-  --secondary: var(--subtle);
-  --secondary-foreground: var(--ink);
-  --destructive: #dc2626;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  /* Borders only show where a rule gives them a width, as in Tailwind's preflight that this replaces. */
+  border: 0 solid;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font-family: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote,
+dl,
+dd,
+ol,
+ul {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+img,
+svg,
+video,
+canvas {
+  display: block;
+  vertical-align: middle;
+}
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+[hidden]:where(:not([hidden="until-found"])) {
+  display: none !important;
 }
 
-.dark {
-  --canvas: #000000;
-  --surface: #111113;
-  --surface-hover: #1a1a1d;
-  --subtle: #1c1c1f;
-  --line: #262629;
-  --ink: #f4f4f5;
-  --ink-2: #d4d4d8;
-  --ink-strong: #ffffff;
-  /* Dark theme has its own palette: cyan as the main accent, orange as the second. */
-  --accent: #22d3ee;
-  --accent-text: #22d3ee;
-  --highlight: #fb923c;
-  --highlight-text: #fb923c;
-  --index: rgba(255, 255, 255, 0.08);
-  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.25);
-}
-
-@theme inline {
-  --color-canvas: var(--canvas);
-  --color-surface: var(--surface);
-  --color-surface-hover: var(--surface-hover);
-  --color-subtle: var(--subtle);
-  --color-line: var(--line);
-  --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
-  --color-ink-strong: var(--ink-strong);
-  --color-accent: var(--accent);
-  --color-accent-text: var(--accent-text);
-  --color-highlight: var(--highlight);
-  --color-highlight-text: var(--highlight-text);
-  --color-index: var(--index);
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-destructive: var(--destructive);
-
-  --font-sans: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-index: var(--font-nunito), ui-rounded, "Arial Rounded MT Bold", sans-serif;
-
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-
-  --shadow-card: var(--shadow-card);
-  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@layer base {
-  * {
-    @apply border-line;
-  }
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
-  }
-  /* Phones keep 16px. Larger screens are read from further away, so the whole rem scale steps up. */
-  @media (min-width: 1024px) {
-    html {
-      font-size: 106.25%; /* 17px */
-    }
-  }
-  @media (min-width: 1536px) {
-    html {
-      font-size: 112.5%; /* 18px */
-    }
-  }
-  body {
-    @apply bg-canvas text-ink;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-}
-
-/* Hero photo scrim: fades the portrait into the canvas behind the text column. */
-.hero-scrim {
-  background: linear-gradient(
-    to top,
-    var(--canvas) 0%,
-    var(--canvas) 30%,
-    color-mix(in srgb, var(--canvas) 80%, transparent) 50%,
-    color-mix(in srgb, var(--canvas) 10%, transparent) 72%,
-    transparent 100%
-  );
-}
-@media (min-width: 1024px) {
-  .hero-scrim {
-    background: linear-gradient(
-      to right,
-      var(--canvas) 0%,
-      var(--canvas) 40%,
-      color-mix(in srgb, var(--canvas) 60%, transparent) 52%,
-      transparent 72%
-    );
-  }
-}
-
-/*
-  Section backdrops: one fixed, viewport-sized layer per section, cross-faded by SectionBackdrop.tsx
-  as each section reaches the middle of the screen. The colour change marks where you are on the page.
-  Shapes from PatternCraft (patterncraft.store, MIT), recoloured to the HNF blue (41,108,216) and
-  pink (216,57,149). Glow strength is capped (blue 0.22, pink 0.25) so the text colours above keep AA.
-*/
-.backdrop-layer {
+/* Read by screen readers, not shown. */
+.sr-only {
   position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.backdrop-layer[data-active="true"] {
-  opacity: 1;
-}
-/* Blue Corner Glow */
-.backdrop-about {
-  background-image:
-    radial-gradient(circle 600px at 0% 200px, rgba(41, 108, 216, 0.22), transparent),
-    radial-gradient(circle 600px at 100% 200px, rgba(41, 108, 216, 0.22), transparent);
-}
-/* Pink Corner Dream */
-.backdrop-work {
-  background-image:
-    radial-gradient(circle 600px at 0% 200px, rgba(216, 57, 149, 0.25), transparent),
-    radial-gradient(circle 600px at 100% 200px, rgba(216, 57, 149, 0.25), transparent);
-}
-/* Soft Blue Radial */
-.backdrop-projects {
-  background-image: radial-gradient(circle at top center, rgba(41, 108, 216, 0.22), transparent 70%);
-}
-/* White Grid with Dots: the one line pattern, behind the tech stack. */
-.backdrop-skills {
-  background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.08) 1px, transparent 1px),
-    radial-gradient(circle, rgba(51, 65, 85, 0.45) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-/* Top Pink Glow, flipped to rise from the bottom as the page closes. */
-.backdrop-contact {
-  background-image: radial-gradient(125% 125% at 50% 0%, transparent 40%, rgba(216, 57, 149, 0.25) 100%);
-}
-
-/* Dark set */
-/* Blue Radial Glow */
-.dark .backdrop-about {
-  background-image: radial-gradient(circle 600px at 50% 50%, rgba(41, 108, 216, 0.22), transparent);
-}
-/* Pink Radial Glow */
-.dark .backdrop-work {
-  background-image: radial-gradient(circle 500px at 50% 100px, rgba(216, 57, 149, 0.2), transparent);
-}
-/* Azure Depths */
-.dark .backdrop-projects {
-  background-image: radial-gradient(125% 125% at 50% 100%, transparent 40%, #010133 100%);
-}
-/* Dark Grid White Dots */
-.dark .backdrop-skills {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    radial-gradient(circle, rgba(255, 255, 255, 0.25) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-/* Pink Radial Glow, anchored at the bottom */
-.dark .backdrop-contact {
-  background-image: radial-gradient(circle 500px at 50% calc(100% - 100px), rgba(216, 57, 149, 0.2), transparent);
-}
-
-/* Theme switch cross-fade (triggered from the navbar via document.startViewTransition) */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.5s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -256,29 +102,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/*
-  Project card -> case study header morph (React <ViewTransition share="morph">, see Projects.tsx and
-  projects/[slug]/page.tsx). The blur mid-flight hides the scaling artefacts of the snapshot.
-*/
-::view-transition-group(.morph) {
-  animation-duration: 450ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-::view-transition-image-pair(.morph) {
-  animation-name: morph-blur;
-}
-@keyframes morph-blur {
-  40% {
-    filter: blur(3px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }
