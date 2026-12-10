@@ -1,0 +1,23 @@
+// The tech stack, shown as the departures board at the "Tech stack" stop. Ordered from the languages up to the tools.
+export const stack: { name: string; href: string; type: string }[] = [
+  { name: "TypeScript", href: "https://www.typescriptlang.org/", type: "Language" },
+  { name: "JavaScript", href: "https://developer.mozilla.org/docs/Web/JavaScript", type: "Language" },
+  { name: "Python", href: "https://www.python.org/", type: "Language" },
+  { name: "React", href: "https://react.dev/", type: "Frontend" },
+  { name: "Next.js", href: "https://nextjs.org/", type: "Fullstack" },
+  { name: "TanStack Query", href: "https://tanstack.com/query", type: "Frontend" },
+  { name: "Tailwind CSS", href: "https://tailwindcss.com/", type: "Styling" },
+  { name: "Node.js", href: "https://nodejs.org/", type: "Runtime" },
+  { name: "NestJS", href: "https://nestjs.com/", type: "Backend" },
+  { name: "Express", href: "https://expressjs.com/", type: "Backend" },
+  { name: "PostgreSQL", href: "https://www.postgresql.org/", type: "Database" },
+  { name: "MySQL", href: "https://www.mysql.com/", type: "Database" },
+  { name: "Prisma", href: "https://www.prisma.io/", type: "ORM" },
+  { name: "Redis", href: "https://redis.io/", type: "Cache" },
+  { name: "Docker", href: "https://www.docker.com/", type: "DevOps" },
+  { name: "Cloudflare R2", href: "https://www.cloudflare.com/developer-platform/products/r2/", type: "Storage" },
+  { name: "Vercel", href: "https://vercel.com/", type: "Hosting" },
+  { name: "Git", href: "https://git-scm.com/", type: "Versioning" },
+  { name: "GitHub", href: "https://github.com/", type: "Versioning" },
+  { name: "Postman", href: "https://www.postman.com/", type: "API testing" },
+];
