@@ -20,6 +20,11 @@
   align-items: center;
   padding: calc(env(safe-area-inset-top, 0px) + 18px) var(--gutR) 0 var(--gut);
 }
+.cs-bar-r {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 28px);
+}
 .cs-bar .sw-mark {
   color: var(--ink);
 }

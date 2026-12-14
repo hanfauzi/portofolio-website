@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Analytics } from "@vercel/analytics/next";
 import "../globals.css";
 import { routing } from "@/i18n/routing";
+import { LiveLocaleProvider } from "@/i18n/LiveLocale";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -66,7 +67,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={locale}>
       {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before hydration. */}
       <body className={jakarta.variable} suppressHydrationWarning>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <LiveLocaleProvider initialLocale={locale}>{children}</LiveLocaleProvider>
         {/* Page views on the Vercel dashboard. Only active on Vercel deployments, silent in dev. */}
         <Analytics />
       </body>

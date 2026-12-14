@@ -968,6 +968,8 @@ export function ScrollWorld({ children, className = "" }: { children: ReactNode;
       if (st) window.scrollTo(0, st.sHold + 2);
     };
     window.addEventListener("sw:go", onGo);
+    // A language switch changes the words in place (src/i18n/LiveLocale.tsx): measure the new letters, keep the position.
+    window.addEventListener("sw:remeasure", measure);
 
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     let lastWidth = window.innerWidth;
@@ -1007,6 +1009,7 @@ export function ScrollWorld({ children, className = "" }: { children: ReactNode;
       clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("sw:go", onGo);
+      window.removeEventListener("sw:remeasure", measure);
       html.classList.remove("sw-3d");
       html.style.scrollBehavior = prevBehavior;
       history.scrollRestoration = prevRestoration;

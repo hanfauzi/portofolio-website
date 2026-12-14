@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
+import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
+import type { Locale } from "@/i18n/routing";
+import { useSwitchLocale } from "@/i18n/LiveLocale";
 import { go } from "./ScrollWorld";
 import { FLIGHT_KEY, pickFlight, type Flight } from "./flight";
 
@@ -25,6 +29,7 @@ type MenuItem = { id: string; label: string };
 type SubLink = { label: string; href: string; external?: boolean };
 
 export function Bar({ items, sub }: { items: MenuItem[]; sub: SubLink[] }) {
+  const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
 
@@ -48,10 +53,11 @@ export function Bar({ items, sub }: { items: MenuItem[]; sub: SubLink[] }) {
   return (
     <>
       <header className="sw-bar" data-open={open}>
-        <button type="button" className="sw-mark" onClick={() => jump("hero")} aria-label="Back to start">
+        <button type="button" className="sw-mark" onClick={() => jump("hero")} aria-label={t("backToStart")}>
           <HnfMark />
         </button>
         <div className="sw-bar-r">
+          <LangSwitch />
           <FlightSwitch />
           <button
           ref={burgerRef}
@@ -61,12 +67,12 @@ export function Bar({ items, sub }: { items: MenuItem[]; sub: SubLink[] }) {
           aria-controls="sw-menu"
           onClick={() => setOpen((v) => !v)}
         >
-          <span className="sw-mono">{open ? "Close" : "Menu"}</span>
+          <span className="sw-mono">{open ? t("close") : t("menu")}</span>
           <i aria-hidden="true" />
           </button>
         </div>
       </header>
-      <nav id="sw-menu" className="sw-menu" data-open={open} aria-label="Main" inert={!open}>
+      <nav id="sw-menu" className="sw-menu" data-open={open} aria-label={t("main")} inert={!open}>
         <ol>
           {items.map((it, i) => (
             <li key={it.id}>
@@ -95,50 +101,75 @@ export function Bar({ items, sub }: { items: MenuItem[]; sub: SubLink[] }) {
   );
 }
 
-/* ---------- Day or night flight ---------- */
+/* ---------- Language ---------- */
 
-const FLIGHTS: Record<Flight, string> = { day: "DEP 07:40 DAY  ", night: "DEP 19:20 NIGHT" };
+// Each language is named in its own words, so a visitor who cannot read the current one still finds theirs.
+const LANGS: { code: Locale; short: string; name: string }[] = [
+  { code: "en", short: "EN", name: "English" },
+  { code: "id", short: "ID", name: "Bahasa Indonesia" },
+];
 
 /**
- * The theme switch, written as a departure on the board: a morning flight (light) or an evening one (dark). The first
- * visit follows the visitor's clock (night from 18:00 to 06:00); a pick is remembered. Changed letters flip over.
+ * EN | ID, styled like the flaps of the theme switch. Like the UNICEF CMS: a click swaps the words in place and the
+ * choice is remembered (src/i18n/LiveLocale.tsx). The URL, the scroll position and the scene stay as they are.
+ */
+export function LangSwitch() {
+  const t = useTranslations("nav");
+  const locale = useLocale();
+  const switchLocale = useSwitchLocale();
+  return (
+    <div
+      className="sw-lang sw-mono"
+      role="group"
+      aria-label={t("language")}
+      style={{ "--i": LANGS.findIndex((l) => l.code === locale) } as CSSProperties}
+    >
+      {LANGS.map((l) => (
+        <button
+          key={l.code}
+          type="button"
+          className={l.code === locale ? "on" : undefined}
+          lang={l.code}
+          title={l.name}
+          aria-label={l.name}
+          aria-pressed={l.code === locale}
+          onClick={() => l.code !== locale && switchLocale?.(l.code)}
+        >
+          <span aria-hidden="true">{l.short}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- Day or night flight ---------- */
+
+/**
+ * The theme switch, drawn as a cabin window: a day sky with the sun, and a night sky that comes down over it like the
+ * window shade, bringing the moon and the stars. The first visit follows the visitor's clock (night from 18:00 to
+ * 06:00); a pick is remembered. The window reads the root's data-flight, which an inline script sets before the
+ * first paint, so it never flashes the wrong sky.
  */
 export function FlightSwitch() {
+  const t = useTranslations("nav");
   const [flight, setFlight] = useState<Flight | null>(null);
   const ref = useRef<HTMLButtonElement>(null);
-  const prev = useRef<string>("");
 
   // Reading the stored pick and the clock can only happen in the browser, after hydration.
   useEffect(() => setFlight(pickFlight()), []);
 
   useEffect(() => {
-    const btn = ref.current;
-    const root = btn?.closest<HTMLElement>(".sw-root");
-    if (!btn || !root || !flight) return;
-    root.dataset.flight = flight;
-    const text = FLIGHTS[flight];
-    const old = prev.current;
-    prev.current = text;
-    if (!old || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    btn.querySelectorAll<HTMLElement>(".sw-fs-c").forEach((c, i) => {
-      if (old[i] === text[i]) return;
-      c.animate(
-        [
-          { transform: "rotateX(90deg)", opacity: 0.2 },
-          { transform: "rotateX(0)", opacity: 1 },
-        ],
-        { duration: 260, delay: i * 28, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards" },
-      );
-    });
+    const root = ref.current?.closest<HTMLElement>(".sw-root");
+    if (root && flight) root.dataset.flight = flight;
   }, [flight]);
 
-  const text = FLIGHTS[flight ?? "day"];
   return (
     <button
       ref={ref}
       type="button"
-      className="sw-fs sw-mono"
+      className="sw-port"
       aria-pressed={flight === "night"}
+      title={t("nightTheme")}
       onClick={() => {
         const next: Flight = flight === "night" ? "day" : "night";
         try {
@@ -147,49 +178,52 @@ export function FlightSwitch() {
         setFlight(next);
       }}
     >
-      <span className="sr-only">Night flight theme</span>
-      <span className="sw-fs-t" aria-hidden="true" style={{ visibility: flight ? undefined : "hidden" }}>
-        {[...text].map((ch, i) => (
-          <i key={i} className="sw-fs-c">
-            {ch === " " ? "\u00a0" : ch}
-          </i>
-        ))}
+      <span className="sr-only">{t("nightTheme")}</span>
+      <span className="sw-port-w" aria-hidden="true">
+        <span className="sw-port-day">
+          <i className="sw-port-sun" />
+          <i className="sw-port-cloud" />
+        </span>
+        <span className="sw-port-night">
+          <i className="sw-port-stars" />
+          <i className="sw-port-moon" />
+        </span>
       </span>
     </button>
   );
 }
 
 /** Hero cue: a short rule and a label, jumps to the next stop. */
-export function ScrollCue({ to }: { to: string }) {
+export function ScrollCue({ to, label }: { to: string; label: string }) {
   return (
     <button type="button" className="sw-cue" onClick={() => go(to)}>
       <i aria-hidden="true" />
-      <span className="sw-mono">Scroll to explore</span>
+      <span className="sw-mono">{label}</span>
     </button>
   );
 }
 
 /* ---------- Copy email ---------- */
 
-export function CopyEmail({ email }: { email: string }) {
-  const [label, setLabel] = useState("Copy email");
+export function CopyEmail({ email, label, doneLabel }: { email: string; label: string; doneLabel: string }) {
+  const [copied, setCopied] = useState(false);
   useEffect(() => {
-    if (label === "Copy email") return;
-    const t = setTimeout(() => setLabel("Copy email"), 1800);
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1800);
     return () => clearTimeout(t);
-  }, [label]);
+  }, [copied]);
   return (
     <button
       type="button"
       className="sw-pill"
       onClick={() => {
         navigator.clipboard?.writeText(email).then(
-          () => setLabel("Copied"),
+          () => setCopied(true),
           () => (window.location.href = `mailto:${email}`),
         );
       }}
     >
-      <span aria-live="polite">{label}</span>
+      <span aria-live="polite">{copied ? doneLabel : label}</span>
     </button>
   );
 }
@@ -298,9 +332,9 @@ const icon = {
   strokeLinejoin: "round" as const,
 };
 
-export function LawBookIcon() {
+export function LawBookIcon({ label }: { label: string }) {
   return (
-    <svg className="sw-ms-ic" viewBox="0 0 96 76" role="img" aria-label="An open law book" {...icon}>
+    <svg className="sw-ms-ic" viewBox="0 0 96 76" role="img" aria-label={label} {...icon}>
       <path d="M6 14C20 8 34 8 48 15 62 8 76 8 90 14V66C76 60 62 60 48 67 34 60 20 60 6 66Z" />
       <path d="M48 15V67" />
       <text x="27" y="44" fill="currentColor" stroke="none" fontSize="20" textAnchor="middle" fontFamily="var(--display)">§</text>
@@ -309,9 +343,9 @@ export function LawBookIcon() {
   );
 }
 
-export function GradCapIcon() {
+export function GradCapIcon({ label }: { label: string }) {
   return (
-    <svg className="sw-ms-ic" viewBox="0 0 96 76" role="img" aria-label="A graduation cap" {...icon}>
+    <svg className="sw-ms-ic" viewBox="0 0 96 76" role="img" aria-label={label} {...icon}>
       <path d="M48 8 90 26 48 44 6 26Z" fill="var(--bg)" />
       <path d="M24 34V54C34 62 62 62 72 54V34" />
       <path d="M90 26V50" />
@@ -320,9 +354,9 @@ export function GradCapIcon() {
   );
 }
 
-export function LaptopIcon() {
+export function LaptopIcon({ label }: { label: string }) {
   return (
-    <svg className="sw-ms-ic" viewBox="0 0 96 76" role="img" aria-label="A laptop showing code" {...icon}>
+    <svg className="sw-ms-ic" viewBox="0 0 96 76" role="img" aria-label={label} {...icon}>
       <rect x="16" y="8" width="64" height="42" rx="3" />
       <path d="M6 56H90L84 66H12Z" fill="var(--bg)" />
       <path d="M38 22 30 29 38 36M58 22 66 29 58 36M52 20 44 38" stroke="var(--line)" />
@@ -330,9 +364,9 @@ export function LaptopIcon() {
   );
 }
 
-export function BriefcaseIcon() {
+export function BriefcaseIcon({ label }: { label: string }) {
   return (
-    <svg className="sw-ms-ic" viewBox="0 0 96 76" role="img" aria-label="A work briefcase" {...icon}>
+    <svg className="sw-ms-ic" viewBox="0 0 96 76" role="img" aria-label={label} {...icon}>
       <path d="M36 18V12C36 10 37.5 8 40 8H56C58.5 8 60 10 60 12V18" />
       <rect x="10" y="18" width="76" height="48" rx="4" fill="var(--bg)" />
       <path d="M10 38H86" />
@@ -352,6 +386,7 @@ const FLAP_W = 14;
  * the real name sits in an sr-only span, so screen readers never hear the flipping letters.
  */
 export function DepartureBoard({ rows }: { rows: BoardRow[] }) {
+  const t = useTranslations("board");
   const half = Math.ceil(rows.length / 2);
   const cols = [rows.slice(0, half), rows.slice(half)];
   return (
@@ -359,9 +394,9 @@ export function DepartureBoard({ rows }: { rows: BoardRow[] }) {
       {cols.map((col, ci) => (
         <div key={ci} className="sw-board-col">
           <div className="sw-board-head sw-mono" aria-hidden="true">
-            <span>No.</span>
-            <span>Tool</span>
-            <span>Type</span>
+            <span>{t("no")}</span>
+            <span>{t("tool")}</span>
+            <span>{t("type")}</span>
           </div>
           <ol start={ci * half + 1}>
             {col.map((r, ri) => {
@@ -374,7 +409,7 @@ export function DepartureBoard({ rows }: { rows: BoardRow[] }) {
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span className="sr-only">
-                      {r.name}, {r.type}, opens the official site
+                      {t("row", { name: r.name, type: r.type })}
                     </span>
                     <span className="sw-flaps" aria-hidden="true" data-flap={text} data-row={ri}>
                       {[...text].map((ch, k) => (
@@ -413,23 +448,25 @@ export type ProjectView = {
 };
 
 export function Cover({ cover, name, className = "" }: { cover: ProjectView["cover"]; name: string; className?: string }) {
+  const t = useTranslations("project");
   if (cover.kind === "logo") {
     return (
       <span className={`sw-cover sw-cover-logo ${className}`} style={{ background: cover.bg }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- small SVG mark, no optimisation needed */}
-        <img src={cover.src} alt={`${name} logo`} />
+        <img src={cover.src} alt={t("logoAlt", { name })} />
       </span>
     );
   }
   return (
     <span className={`sw-cover sw-cover-img ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- transformed every frame by the scroll engine */}
-      <img src={cover.src} alt={`${name} cover`} />
+      <img src={cover.src} alt={t("coverAlt", { name })} />
     </span>
   );
 }
 
 export function ProjectCard({ index, total, project, side }: { index: number; total: number; project: ProjectView; side: "l" | "r" }) {
+  const t = useTranslations("project");
   return (
     // A boarding pass: the cover is the ticket's face, the stub below the tear line carries the flight details.
     <button
@@ -463,15 +500,15 @@ export function ProjectCard({ index, total, project, side }: { index: number; to
       <span className="sw-pass-body">
         <span className="sw-pass-row">
           <span>
-            <small className="sw-mono">Flight</small>
+            <small className="sw-mono">{t("flight")}</small>
             <b>HNF {String(index + 1).padStart(2, "0")}</b>
           </span>
           <span>
-            <small className="sw-mono">Year</small>
+            <small className="sw-mono">{t("year")}</small>
             <b>{project.year}</b>
           </span>
           <span>
-            <small className="sw-mono">Leg</small>
+            <small className="sw-mono">{t("leg")}</small>
             <b>
               {index + 1}/{total}
             </b>
@@ -480,7 +517,7 @@ export function ProjectCard({ index, total, project, side }: { index: number; to
         <span className="sw-d sw-card-t">{project.name}</span>
         <span className="sw-card-s">{project.tagline}</span>
         <span className="sw-mono sw-open">
-          View project
+          {t("view")}
           <i aria-hidden="true" />
         </span>
       </span>
@@ -501,6 +538,7 @@ const TEAR_STUB = `polygon(${TEAR.map(([x, y]) => `${x}% ${y}px`).join(",")},100
 const TEAR_FACE = `polygon(0 0,100% 0,${[...TEAR].reverse().map(([x, y]) => `${x}% calc(100% - 4px + ${y}px)`).join(",")})`;
 
 export function WorkOverlay({ projects }: { projects: ProjectView[] }) {
+  const t = useTranslations("project");
   const [index, setIndex] = useState(-1);
   const [shown, setShown] = useState(-1);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -629,7 +667,7 @@ export function WorkOverlay({ projects }: { projects: ProjectView[] }) {
 
   return (
     <>
-      <div ref={panelRef} className="sw-proj" data-show={shown >= 0} role="dialog" aria-modal="true" aria-label={p?.name ?? "Project"}>
+      <div ref={panelRef} className="sw-proj" data-show={shown >= 0} role="dialog" aria-modal="true" aria-label={p?.name ?? t("dialog")}>
         {p && (
           <div className="sw-pv">
             <div className="sw-pv-l">
@@ -638,20 +676,20 @@ export function WorkOverlay({ projects }: { projects: ProjectView[] }) {
               </span>
               <h2 className="sw-d">{p.name}</h2>
               <div>
-                <span className="sw-mono">Overview</span>
+                <span className="sw-mono">{t("overview")}</span>
                 <p className="sw-pv-lead">{p.intro ?? p.summary}</p>
               </div>
               <dl className="sw-pv-dl">
-                <dt>Year</dt>
+                <dt>{t("year")}</dt>
                 <dd>{p.year}</dd>
                 {p.facts.map((f) => (
                   <Fact key={f.label} label={f.label} value={f.value} />
                 ))}
-                <dt>Stack</dt>
+                <dt>{t("stack")}</dt>
                 <dd>{p.stack.join(", ")}</dd>
                 {p.links.length > 0 && (
                   <>
-                    <dt>Links</dt>
+                    <dt>{t("links")}</dt>
                     <dd className="sw-pv-links">
                       {p.links.map((l) => (
                         <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
@@ -663,13 +701,13 @@ export function WorkOverlay({ projects }: { projects: ProjectView[] }) {
                 )}
               </dl>
               {p.story && (
-                <a className="sw-pv-story" href={`/projects/${p.story}`}>
-                  Read the full case study
-                </a>
+                <Link className="sw-pv-story" href={`/projects/${p.story}`}>
+                  {t("readStory")}
+                </Link>
               )}
               {following && (
                 <button type="button" className="sw-pv-next" onClick={next}>
-                  <span className="sw-mono">Next project</span>
+                  <span className="sw-mono">{t("next")}</span>
                   <span className="sw-d">{following.name}</span>
                 </button>
               )}
@@ -678,7 +716,7 @@ export function WorkOverlay({ projects }: { projects: ProjectView[] }) {
               <Cover cover={p.cover} name={p.name} className="sw-pv-cover" />
               {p.flow && (
                 <section className="sw-pv-block">
-                  <span className="sw-mono">How it works</span>
+                  <span className="sw-mono">{t("howItWorks")}</span>
                   <h3>{p.flow.title}</h3>
                   <ol>
                     {p.flow.steps.map((s) => (
@@ -689,7 +727,7 @@ export function WorkOverlay({ projects }: { projects: ProjectView[] }) {
               )}
               {p.hardParts && p.hardParts.length > 0 && (
                 <section className="sw-pv-block">
-                  <span className="sw-mono">Hard parts</span>
+                  <span className="sw-mono">{t("hardParts")}</span>
                   <div className="sw-pv-hard">
                     {p.hardParts.map((h) => (
                       <div key={h.name}>
@@ -704,7 +742,7 @@ export function WorkOverlay({ projects }: { projects: ProjectView[] }) {
           </div>
         )}
       </div>
-      <button ref={closeRef} type="button" className="sw-pv-x" data-show={shown >= 0} onClick={close} aria-label="Close project">
+      <button ref={closeRef} type="button" className="sw-pv-x" data-show={shown >= 0} onClick={close} aria-label={t("close")}>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M3 3 13 13M13 3 3 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
@@ -712,7 +750,7 @@ export function WorkOverlay({ projects }: { projects: ProjectView[] }) {
       <div ref={wipeRef} className="sw-wipe" aria-hidden="true">
         <div className="sw-w-in">
           <span className="sw-mono">
-            Next project · {String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+            {t("next")} | {String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
           </span>
           <p className="sw-d">
             {[...(upcoming?.name ?? "")].map((ch, i) => (

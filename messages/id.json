@@ -7,6 +7,85 @@
   "preloader": {
     "label": "Memuat portofolio"
   },
+  "nav": {
+    "backToStart": "Kembali ke awal",
+    "menu": "Menu",
+    "close": "Tutup",
+    "main": "Utama",
+    "language": "Bahasa",
+    "nightTheme": "Tema penerbangan malam",
+    "downloadCv": "Unduh CV"
+  },
+  "home": {
+    "menu": {
+      "home": "Beranda",
+      "about": "Tentang",
+      "journey": "Perjalanan",
+      "stack": "Tech stack",
+      "work": "Project",
+      "contact": "Kontak"
+    },
+    "heroLede": "Saya membangun aplikasi web dari awal sampai jadi, dari database dan API sampai layar yang benar-benar dipakai orang.",
+    "scrollCue": "Scroll untuk menjelajah",
+    "aboutLabel": "Tentang",
+    "aboutTitle": "Dari hukum ke kode",
+    "aboutText": "Halo, saya Hanif, fullstack developer yang tinggal di Tangerang Selatan. Saya senang membawa sebuah fitur dari ide pertama sampai menjadi versi yang dipakai orang setiap hari, dan saya peduli pada backend sama besarnya dengan tampilan. Saya kuliah Hukum Keluarga Islam, ikut bootcamp fullstack Purwadhika di 2025, dan sekarang bekerja di Notch Creative Digital Agency, tempat saya ikut membangun ulang platform donasi UNICEF Indonesia.",
+    "journeyTitle": "Perjalanan",
+    "journeySub": "sejauh ini",
+    "milestones": {
+      "law": {
+        "label": "Hukum",
+        "text": "Mulai kuliah S1 Hukum Keluarga Islam di STDI Imam Syafi'i Jember.",
+        "icon": "Buku hukum yang terbuka"
+      },
+      "graduate": {
+        "label": "Lulus",
+        "text": "Lulus dengan IPK 3,73, lalu pindah karier ke software engineering.",
+        "icon": "Topi wisuda"
+      },
+      "bootcamp": {
+        "label": "Bootcamp",
+        "text": "Enam bulan di bootcamp fullstack Purwadhika dan lulus sebagai Best Student Batch 33.",
+        "icon": "Laptop yang menampilkan kode",
+        "link": "Lihat penghargaannya"
+      },
+      "notch": {
+        "label": "Notch",
+        "text": "Bergabung dengan Notch Creative Digital Agency sebagai Junior Web Developer. Platform donasi UNICEF Indonesia yang ikut saya bangun ulang live di bulan Oktober, dan sekarang saya menangani maintenance-nya sambil membangun modul ERP internal Notch.",
+        "icon": "Tas kerja"
+      }
+    },
+    "stackTitle": "Tech stack",
+    "workTitleTop": "Project",
+    "workTitleBottom": "Pilihan",
+    "workNote": "Lima project. Selengkapnya di GitHub",
+    "contactTitle": "Ayo bekerja sama",
+    "copyEmail": "Salin email",
+    "copied": "Tersalin"
+  },
+  "board": {
+    "no": "No.",
+    "tool": "Alat",
+    "type": "Jenis",
+    "row": "{name}, {type}, membuka situs resminya"
+  },
+  "project": {
+    "dialog": "Project",
+    "flight": "Penerbangan",
+    "year": "Tahun",
+    "leg": "Rute",
+    "view": "Lihat project",
+    "overview": "Ringkasan",
+    "stack": "Stack",
+    "links": "Link",
+    "readStory": "Baca studi kasus lengkapnya",
+    "next": "Project berikutnya",
+    "howItWorks": "Cara kerjanya",
+    "hardParts": "Bagian tersulit",
+    "close": "Tutup project",
+    "logoAlt": "Logo {name}",
+    "coverAlt": "Sampul {name}"
+  },
   "caseStudy": {
     "allProjects": "Semua project",
     "why": "Kenapa saya membuatnya",
@@ -14,6 +93,10 @@
     "hardParts": "Bagian tersulit",
     "whatChanged": "Hasilnya",
     "learned": "Yang saya pelajari",
-    "nextStory": "Cerita berikutnya"
+    "nextStory": "Cerita berikutnya",
+    "leg": "Rute {n}",
+    "step": "Langkah {n}",
+    "home": "Beranda",
+    "homeAria": "Hanif Fauzi, beranda"
   }
 }
