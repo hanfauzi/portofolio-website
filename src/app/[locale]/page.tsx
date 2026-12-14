@@ -67,7 +67,7 @@ const milestones: Milestone[] = [
   {
     year: "2026",
     label: "Notch",
-    text: "Joined Notch Creative Digital Agency as a Junior Web Developer. The UNICEF Indonesia donation platform I helped rebuild went live in October.",
+    text: "Joined Notch Creative Digital Agency as a Junior Web Developer. The UNICEF Indonesia donation platform I helped rebuild went live in October, and I now handle its maintenance while building modules for Notch's internal ERP.",
     icon: <BriefcaseIcon />,
   },
 ];
