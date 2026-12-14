@@ -2,7 +2,6 @@
 export const stack: { name: string; href: string; type: string }[] = [
   { name: "TypeScript", href: "https://www.typescriptlang.org/", type: "Language" },
   { name: "JavaScript", href: "https://developer.mozilla.org/docs/Web/JavaScript", type: "Language" },
-  { name: "Python", href: "https://www.python.org/", type: "Language" },
   { name: "React", href: "https://react.dev/", type: "Frontend" },
   { name: "Next.js", href: "https://nextjs.org/", type: "Fullstack" },
   { name: "TanStack Query", href: "https://tanstack.com/query", type: "Frontend" },
@@ -20,4 +19,5 @@ export const stack: { name: string; href: string; type: string }[] = [
   { name: "Git", href: "https://git-scm.com/", type: "Versioning" },
   { name: "GitHub", href: "https://github.com/", type: "Versioning" },
   { name: "Postman", href: "https://www.postman.com/", type: "API testing" },
+  { name: "Jest", href: "https://jestjs.io/", type: "Testing" },
 ];
