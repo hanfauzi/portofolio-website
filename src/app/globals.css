@@ -104,3 +104,28 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* Language switch (src/i18n/LiveLocale.tsx): the old words blur out while the new ones come into focus. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+::view-transition-old(root) {
+  animation-name: lang-out;
+}
+::view-transition-new(root) {
+  animation-name: lang-in;
+}
+@keyframes lang-out {
+  to {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+@keyframes lang-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}

@@ -7,6 +7,85 @@
   "preloader": {
     "label": "Loading portfolio"
   },
+  "nav": {
+    "backToStart": "Back to start",
+    "menu": "Menu",
+    "close": "Close",
+    "main": "Main",
+    "language": "Language",
+    "nightTheme": "Night flight theme",
+    "downloadCv": "Download CV"
+  },
+  "home": {
+    "menu": {
+      "home": "Home",
+      "about": "About",
+      "journey": "Journey",
+      "stack": "Tech stack",
+      "work": "Work",
+      "contact": "Contact"
+    },
+    "heroLede": "I build web apps end to end, from the database and API to the screen people actually use.",
+    "scrollCue": "Scroll to explore",
+    "aboutLabel": "About",
+    "aboutTitle": "From law to code",
+    "aboutText": "Hi, I'm Hanif, a fullstack developer based in South Tangerang. I like taking a feature from the first idea to the version people use every day, and I care about the backend as much as the screen. I studied Islamic Family Law, joined Purwadhika's fullstack bootcamp in 2025, and now work at Notch Creative Digital Agency, where I helped rebuild UNICEF Indonesia's donation platform.",
+    "journeyTitle": "The journey",
+    "journeySub": "so far",
+    "milestones": {
+      "law": {
+        "label": "Law",
+        "text": "Started a bachelor's degree in Islamic Family Law at STDI Imam Syafi'i Jember.",
+        "icon": "An open law book"
+      },
+      "graduate": {
+        "label": "Graduate",
+        "text": "Graduated with a 3.73 GPA, then switched careers to software engineering.",
+        "icon": "A graduation cap"
+      },
+      "bootcamp": {
+        "label": "Bootcamp",
+        "text": "Spent six months in Purwadhika's fullstack bootcamp and graduated as Best Student of Batch 33.",
+        "icon": "A laptop showing code",
+        "link": "See the award"
+      },
+      "notch": {
+        "label": "Notch",
+        "text": "Joined Notch Creative Digital Agency as a Junior Web Developer. The UNICEF Indonesia donation platform I helped rebuild went live in October, and I now handle its maintenance while building modules for Notch's internal ERP.",
+        "icon": "A work briefcase"
+      }
+    },
+    "stackTitle": "Tech stack",
+    "workTitleTop": "Selected",
+    "workTitleBottom": "Work",
+    "workNote": "Five projects. More on GitHub",
+    "contactTitle": "Let's work together",
+    "copyEmail": "Copy email",
+    "copied": "Copied"
+  },
+  "board": {
+    "no": "No.",
+    "tool": "Tool",
+    "type": "Type",
+    "row": "{name}, {type}, opens the official site"
+  },
+  "project": {
+    "dialog": "Project",
+    "flight": "Flight",
+    "year": "Year",
+    "leg": "Leg",
+    "view": "View project",
+    "overview": "Overview",
+    "stack": "Stack",
+    "links": "Links",
+    "readStory": "Read the full case study",
+    "next": "Next project",
+    "howItWorks": "How it works",
+    "hardParts": "Hard parts",
+    "close": "Close project",
+    "logoAlt": "{name} logo",
+    "coverAlt": "{name} cover"
+  },
   "caseStudy": {
     "allProjects": "All projects",
     "why": "Why I built it",
@@ -14,6 +93,10 @@
     "hardParts": "The hard parts",
     "whatChanged": "What changed",
     "learned": "What I learned",
-    "nextStory": "Next story"
+    "nextStory": "Next story",
+    "leg": "Leg {n}",
+    "step": "Step {n}",
+    "home": "Home",
+    "homeAria": "Hanif Fauzi, home"
   }
 }

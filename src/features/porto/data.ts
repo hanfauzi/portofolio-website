@@ -1,4 +1,8 @@
 // Portfolio content. Facts follow "Muhammad Hanif Fauzi CV - 2026 v5"; the wording is written for the site, not copied from the CV.
+// The Indonesian card text lives in ./content/projects.id.ts.
+
+import type { Locale } from "@/i18n/routing";
+import { projectsIdCopy } from "./content/projects.id";
 
 export type Project = {
   name: string;
@@ -72,3 +76,18 @@ export const projects: Project[] = [
     ],
   },
 ];
+
+/** The cards in the visitor's language: the Indonesian copy replaces tagline, summary and link labels by project name. */
+export const getProjects = (locale: Locale): Project[] =>
+  locale === "id"
+    ? projects.map((p) => {
+        const id = projectsIdCopy[p.name];
+        if (!id) return p;
+        return {
+          ...p,
+          tagline: id.tagline,
+          summary: id.summary,
+          links: p.links.map((l) => ({ ...l, label: id.linkLabels?.[l.label] ?? l.label })),
+        };
+      })
+    : projects;
